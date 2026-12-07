@@ -1,5 +1,5 @@
 productName=Container Deployment
-solutionName=container-deploy
+solutionName=CONTAINERDEPLOY
 artifactPrefix=0.0
 
 # containerImage used for both containerBuild and containerDeploy if runtimeImage not specified

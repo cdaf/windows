@@ -5,6 +5,28 @@ echo "`$RELEASE         = $RELEASE"
 echo "`$OPT_ARG         = $OPT_ARG"
 echo "`$env:ENVIRONMENT = $env:ENVIRONMENT"
 
+echo "Verify masked and plaintext values have arrived (as loaded from .env)"
+if ( "$env:MASKEDTEXT" -eq "maskedvalue" ) {
+  echo "`$env:MASKEDTEXT      matches (value not logged)"
+} else {
+  ERRMSG "[ERR] `$env:MASKEDTEXT not matching expected value" 9670
+}
+if ( "$env:PLAINTEXT" -eq "plaintextvalue" ) {
+  echo "`$env:PLAINTEXT       = $env:PLAINTEXT"
+} else {
+  ERRMSG "[ERR] `$env:PLAINTEXT ($env:PLAINTEXT) not matching 'plaintextvalue'" 9671
+}
+if ( "$env:SOLUTIONTEXT" -eq "solutionplaintextvalue" ) {
+  echo "`$env:SOLUTIONTEXT    = $env:SOLUTIONTEXT"
+} else {
+  ERRMSG "[ERR] `$env:SOLUTIONTEXT ($env:SOLUTIONTEXT) not matching 'solutionplaintextvalue'" 9672
+}
+if ( "$env:SOLUTIONMASKED" -eq "solutionmaskedvalue" ) {
+  echo "`$env:SOLUTIONMASKED  matches (value not logged)"
+} else {
+  ERRMSG "[ERR] `$env:SOLUTIONMASKED not matching expected value" 9673
+}
+
 echo "Download an image"
 curl.exe -s -O "$uri"
 
