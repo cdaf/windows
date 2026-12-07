@@ -36,9 +36,19 @@ function ERRMSG ($message, $exitcode) {
 	}
 }
 
+# Display value for masked variables, SHA-256 uppercase hexadecimal prefix and suffix
+function maskValue ($value) {
+	$hash = (Get-FileHash -InputStream $([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($value))) -Algorithm SHA256).Hash
+	"$($hash.Substring(0,4))--$($hash.Substring(60,4))"
+}
+
 # Common expression logging and error handling function, copied, not referenced to ensure atomic process
 function executeExpression ($expression) {
-	Write-Host "[$(Get-Date)] $expression"
+	$displayText = $expression
+	foreach ( $maskedArg in $maskedArgs.Keys ) {
+		$displayText = $displayText.Replace($maskedArg, $maskedArgs[$maskedArg])
+	}
+	Write-Host "[$(Get-Date)] $displayText"
 	try {
 		Invoke-Expression $expression
 	    if(!$?) { ERRMSG "[TRAP] `$? = $?" 1211 }
@@ -227,6 +237,16 @@ ${prefix} = (${SOLUTION}.ToUpper()).replace('-','_')
 foreach ( $envVar in Get-ChildItem env:) {
 	if ($envVar.Name.Contains("CDAF_${prefix}_CD_")) {
 		$buildCommand += " --env '$(${envVar}.Name.Replace(`"CDAF_${prefix}_CD_`", ''))=$(${envVar}.Value)'"
+	}
+}
+
+# 3.1.0.c Map masked environment variables without prefix, values are not logged
+$maskedArgs = @{}
+foreach ( $envVar in Get-ChildItem env:) {
+	if ($envVar.Name.StartsWith('CDAF_CDM_')) {
+		$envName = $envVar.Name.Substring(9)
+		$buildCommand += " --env '${envName}=$(${envVar}.Value)'"
+		$maskedArgs["--env '${envName}=$(${envVar}.Value)'"] = "--env '${envName}=$(maskValue $envVar.Value)'"
 	}
 }
 
