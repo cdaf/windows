@@ -7,9 +7,9 @@ echo "`$env:ENVIRONMENT = $env:ENVIRONMENT"
 
 echo "Verify masked and plaintext values have arrived (as loaded from .env)"
 if ( "$env:MASKEDTEXT" -eq "maskedvalue" ) {
-  echo "`$env:MASKEDTEXT      = $env:MASKEDTEXT"
+  echo "`$env:MASKEDTEXT      matches (value not logged)"
 } else {
-  ERRMSG "[ERR] `$env:MASKEDTEXT ($env:MASKEDTEXT) not matching 'maskedvalue'" 9670
+  ERRMSG "[ERR] `$env:MASKEDTEXT not matching expected value" 9670
 }
 if ( "$env:PLAINTEXT" -eq "plaintextvalue" ) {
   echo "`$env:PLAINTEXT       = $env:PLAINTEXT"
@@ -20,6 +20,11 @@ if ( "$env:SOLUTIONTEXT" -eq "solutionplaintextvalue" ) {
   echo "`$env:SOLUTIONTEXT    = $env:SOLUTIONTEXT"
 } else {
   ERRMSG "[ERR] `$env:SOLUTIONTEXT ($env:SOLUTIONTEXT) not matching 'solutionplaintextvalue'" 9672
+}
+if ( "$env:SOLUTIONMASKED" -eq "solutionmaskedvalue" ) {
+  echo "`$env:SOLUTIONMASKED  matches (value not logged)"
+} else {
+  ERRMSG "[ERR] `$env:SOLUTIONMASKED not matching expected value" 9673
 }
 
 echo "Download an image"

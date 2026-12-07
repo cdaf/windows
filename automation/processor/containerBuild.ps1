@@ -17,7 +17,7 @@ cmd /c "exit 0"
 # Display value for masked variables, SHA-256 uppercase hexadecimal prefix and suffix
 function maskValue ($value) {
 	$hash = (Get-FileHash -InputStream $([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($value))) -Algorithm SHA256).Hash
-	"$($hash.Substring(0,4))--$($hash.Substring(60,4))"
+	"[$($hash.Substring(0,4))****$($hash.Substring(60,4))]"
 }
 
 # Common expression logging and error handling function, copied, not referenced to ensure atomic process
@@ -194,12 +194,15 @@ if ( $buildImage ) {
 		}
 
 		# 3.1.0.c Map masked environment variables without prefix, values are not logged
+		# 3.1.0.d Include solution specific masked environment variables
 		$maskedArgs = @{}
 		foreach ( $envVar in Get-ChildItem env:) {
-			if ($envVar.Name.StartsWith('CDAF_CBM_')) {
-				$envName = $envVar.Name.Substring(9)
-				${buildCommand} += " --env '${envName}=$(${envVar}.Value)'"
-				$maskedArgs["--env '${envName}=$(${envVar}.Value)'"] = "--env '${envName}=$(maskValue $envVar.Value)'"
+			foreach ( $maskPrefix in @('CDAF_CBM_', "CDAF_${prefix}_CBM_") ) {
+				if ($envVar.Name.StartsWith($maskPrefix)) {
+					$envName = $envVar.Name.Substring($maskPrefix.Length)
+					${buildCommand} += " --env '${envName}=$(${envVar}.Value)'"
+					$maskedArgs["--env '${envName}=$(${envVar}.Value)'"] = "--env '${envName}=$(maskValue $envVar.Value)'"
+				}
 			}
 		}
 
