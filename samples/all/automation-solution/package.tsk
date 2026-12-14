@@ -1,1 +1,7 @@
 Write-Host "Execute after build but Prior to Packaging"
+Write-Host "Check .env variable loaded"
+if ( "$env:TEST_ENV_LOAD" -eq "success" ) {
+  Write-Host "`$env:TEST_ENV_LOAD = $env:TEST_ENV_LOAD"
+} else {
+  ERRMSG "[ERR] `$env:TEST_ENV_LOAD ($env:TEST_ENV_LOAD) not matching 'success'" 9674
+}
